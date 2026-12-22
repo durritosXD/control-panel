@@ -1,0 +1,63 @@
+{{define "login.html"}}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{if .NeedsSetup}}Initial Setup{{else}}Sign In{{end}} — {{.AppName}}</title>
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+  <div class="login-wrap">
+    <div class="login-card">
+      <div class="brand" style="border-bottom:none;padding:0 0 18px;margin-bottom:6px;">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <div>
+          <div class="brand-title">{{.AppName}}</div>
+          <div class="brand-sub">{{.ServerLabel}}</div>
+        </div>
+      </div>
+
+      {{if .NeedsSetup}}
+      <p class="muted" style="margin:0 0 16px;font-size:13px;">
+        Create the initial administrator account (Argon2id hashed). You can also configure <code class="mono">ADMIN_PASSWORD</code> via <code class="mono">.env</code>.
+      </p>
+      {{end}}
+
+      {{if .Error}}
+      <div class="alert alert-err">{{.Error}}</div>
+      {{end}}
+
+      {{if .NeedsSetup}}
+      <form method="post" action="/setup">
+        <div class="field">
+          <label for="username">Admin username</label>
+          <input id="username" name="username" type="text" value="{{.DefaultUser}}" autocomplete="username" required minlength="3" maxlength="64">
+        </div>
+        <div class="field">
+          <label for="password">Password (min 10 chars)</label>
+          <input id="password" name="password" type="password" autocomplete="new-password" required minlength="10">
+        </div>
+        <div class="field">
+          <label for="confirm">Confirm password</label>
+          <input id="confirm" name="confirm" type="password" autocomplete="new-password" required minlength="10">
+        </div>
+        <button type="submit" class="btn-primary full-btn">Create Admin &amp; Continue</button>
+      </form>
+      {{else}}
+      <form method="post" action="/login">
+        <div class="field">
+          <label for="username">Username</label>
+          <input id="username" name="username" type="text" autocomplete="username" required autofocus>
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" required>
+        </div>
+        <button type="submit" class="btn-primary full-btn">Sign in</button>
+      </form>
+      {{end}}
+    </div>
+  </div>
+</body>
+</html>
+{{end}}

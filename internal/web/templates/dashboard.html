@@ -1,0 +1,91 @@
+{{define "content"}}
+<div id="telemetry-root">
+  <div class="page-header">
+    <div>
+      <h1>Overview</h1>
+      <div class="subtitle">Host telemetry and Docker services for <span class="mono">{{.ServerLabel}}</span></div>
+    </div>
+    <div class="live-pill">
+      <span id="sse-dot" class="live-dot"></span>
+      <span id="sse-status">connecting</span>
+      <span id="m-ts" class="muted"></span>
+    </div>
+  </div>
+
+  <div class="grid-metrics">
+    <div class="card">
+      <div class="card-title">CPU Usage</div>
+      <div id="m-cpu" class="metric-value">{{if .Snap.Supported}}{{printf "%.1f" .Snap.CPUPercent}}%{{else}}n/a{{end}}</div>
+      <div class="bar-track"><div id="b-cpu" class="bar-fill" style="width:{{.Snap.CPUPercent}}%"></div></div>
+      <div id="m-load" class="metric-sub">{{if .Snap.Supported}}load {{printf "%.2f" .Snap.Load1}} / {{printf "%.2f" .Snap.Load5}} / {{printf "%.2f" .Snap.Load15}}{{else}}Linux /proc required{{end}}</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Memory</div>
+      <div id="m-mem" class="metric-value">{{if and .Snap.Supported (gt .Snap.MemTotalMB 0)}}{{printf "%.1f" .Snap.MemPercent}}%{{else}}n/a{{end}}</div>
+      <div class="bar-track"><div id="b-mem" class="bar-fill" style="width:{{.Snap.MemPercent}}%"></div></div>
+      <div id="m-mem-sub" class="metric-sub">{{if and .Snap.Supported (gt .Snap.MemTotalMB 0)}}{{.Snap.MemUsedMB}} / {{.Snap.MemTotalMB}} MiB (swap {{.Snap.SwapUsedMB}}/{{.Snap.SwapTotalMB}} MiB){{else}}-{{end}}</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Uptime</div>
+      <div id="m-uptime" class="metric-value" style="font-size:24px;">{{.Snap.UptimeHuman}}</div>
+      <div class="metric-sub">Apps root: {{.AppsDir}}</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Storage</div>
+    <div id="disk-list">
+      {{range .Snap.Disks}}
+      <div class="disk-row">
+        <div class="disk-head">
+          <span>{{.Path}}</span>
+          <span class="muted">{{if .OK}}{{printf "%.1f" .UsedGB}} / {{printf "%.1f" .TotalGB}} GB ({{printf "%.1f" .Percent}}%){{else}}unavailable{{end}}</span>
+        </div>
+        {{if .OK}}
+        <div class="bar-track"><div class="bar-fill" style="width:{{.Percent}}%"></div></div>
+        {{end}}
+      </div>
+      {{end}}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">
+      <span>Containers</span>
+      <button class="btn-sm" hx-get="/partials/containers" hx-target="#containers-region" hx-swap="outerHTML">Refresh</button>
+    </div>
+    {{template "containers_table" .}}
+  </div>
+
+  <div class="card">
+    <div class="card-title">
+      <span>Recent Activity</span>
+      <a href="/audit" style="font-size:11.5px;text-transform:none;">View all</a>
+    </div>
+    {{if not .AuditLogs}}
+    <div class="muted">No activity recorded yet.</div>
+    {{else}}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Time</th><th>User</th><th>Action</th><th>Target</th><th>Detail</th></tr>
+        </thead>
+        <tbody>
+          {{range .AuditLogs}}
+          <tr>
+            <td class="mono muted">{{fmtTime .CreatedAt}}</td>
+            <td class="mono">{{.Username}}</td>
+            <td class="mono">{{.Action}}</td>
+            <td class="mono muted">{{.Target}}</td>
+            <td class="muted">{{shortName .Detail}}</td>
+          </tr>
+          {{end}}
+        </tbody>
+      </table>
+    </div>
+    {{end}}
+  </div>
+</div>
+{{end}}

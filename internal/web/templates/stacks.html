@@ -1,0 +1,43 @@
+{{define "content"}}
+<div class="page-header">
+  <div>
+    <h1>Compose Stacks</h1>
+    <div class="subtitle">Discovered projects in <span class="mono">{{.AppsDir}}</span></div>
+  </div>
+</div>
+
+{{if .StacksErr}}
+<div class="alert alert-err">Unable to scan stacks: <span class="mono">{{.StacksErr}}</span></div>
+{{end}}
+
+{{if not .Stacks}}
+<div class="card">
+  <div class="muted">
+    No Compose stacks found in <span class="mono">{{.AppsDir}}</span>. Ensure your project folders contain a <span class="mono">docker-compose.yml</span> or <span class="mono">compose.yaml</span> file and the directory is mounted into the panel container.
+  </div>
+</div>
+{{else}}
+<div class="stacks-layout">
+  <div class="stack-list">
+    {{range .Stacks}}
+    <button
+      type="button"
+      class="stack-item {{if eq .Name $.Selected}}active{{end}}"
+      hx-get="/partials/stacks/{{.Name}}"
+      hx-target="#stack-detail-container"
+      hx-swap="innerHTML">
+      <div class="mono" style="font-weight:600;">{{.Name}}</div>
+      <small>{{.ComposeFile}}{{if .HasEnv}} · .env{{end}}</small>
+    </button>
+    {{end}}
+  </div>
+
+  <div id="stack-detail-container"
+       hx-get="/partials/stacks/{{.Selected}}"
+       hx-trigger="load"
+       hx-swap="innerHTML">
+    <div class="card"><div class="muted">Loading stack...</div></div>
+  </div>
+</div>
+{{end}}
+{{end}}

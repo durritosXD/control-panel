@@ -1,0 +1,62 @@
+{{define "layout.html"}}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{.CSRFToken}}">
+  <title>{{.AppName}} — {{.ServerLabel}}</title>
+  <link rel="stylesheet" href="/static/app.css">
+  <script src="/static/htmx.min.js" defer></script>
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <div>
+          <div class="brand-title">{{.AppName}}</div>
+          <div class="brand-sub">{{.ServerLabel}}</div>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <a href="/" class="{{if eq .ActiveNav "dashboard"}}active{{end}}">Overview</a>
+        <a href="/containers" class="{{if eq .ActiveNav "containers"}}active{{end}}">Containers</a>
+        <a href="/stacks" class="{{if eq .ActiveNav "stacks"}}active{{end}}">Stacks</a>
+        <a href="/audit" class="{{if eq .ActiveNav "audit"}}active{{end}}">Audit Log</a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <span class="mono">{{.Username}}</span>
+        <form method="post" action="/logout">
+          <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
+          <button type="submit" class="btn-sm">Sign out</button>
+        </form>
+      </div>
+    </aside>
+
+    <main class="main">
+      {{template "content" .}}
+    </main>
+  </div>
+
+  <!-- Shared live container log modal -->
+  <div id="log-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="log-modal-title">
+    <div class="modal">
+      <div class="modal-header">
+        <span id="log-modal-title" class="modal-title">logs</span>
+        <div class="btn-group">
+          <label class="muted" style="display:inline-flex;align-items:center;gap:5px;font-size:12px;">
+            <input id="log-follow" type="checkbox" checked> Follow
+          </label>
+          <button type="button" class="btn-sm" data-clear-logs>Clear</button>
+          <button type="button" class="btn-sm" data-close-logs>Close</button>
+        </div>
+      </div>
+      <pre id="log-output" class="log-viewer"></pre>
+    </div>
+  </div>
+</body>
+</html>
+{{end}}

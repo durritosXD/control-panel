@@ -1,0 +1,41 @@
+{{define "content"}}
+<div class="page-header">
+  <div>
+    <h1>Audit Log</h1>
+    <div class="subtitle">Most recent authentication, container, and Compose actions</div>
+  </div>
+</div>
+
+<div class="card">
+  {{if not .AuditLogs}}
+  <div class="muted">No audit entries yet.</div>
+  {{else}}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Time</th>
+          <th>User</th>
+          <th>Action</th>
+          <th>Target</th>
+          <th>Detail</th>
+          <th>IP</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{range .AuditLogs}}
+        <tr>
+          <td class="mono muted">{{fmtTime .CreatedAt}}</td>
+          <td class="mono">{{.Username}}</td>
+          <td class="mono">{{.Action}}</td>
+          <td class="mono muted">{{.Target}}</td>
+          <td class="muted">{{.Detail}}</td>
+          <td class="mono muted">{{.IP}}</td>
+        </tr>
+        {{end}}
+      </tbody>
+    </table>
+  </div>
+  {{end}}
+</div>
+{{end}}

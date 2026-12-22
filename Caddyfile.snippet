@@ -1,0 +1,14 @@
+# Append this block to /etc/caddy/Caddyfile, then run:
+#   sudo caddy validate --config /etc/caddy/Caddyfile
+#   sudo systemctl reload caddy
+
+panel.shanmugakrishnan.in {
+    reverse_proxy 127.0.0.1:8090 {
+        # Keep SSE streams (telemetry & live container logs) unbuffered.
+        flush_interval -1
+    }
+
+    log {
+        output file /var/log/caddy/panel.access.log
+    }
+}

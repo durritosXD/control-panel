@@ -1,0 +1,31 @@
+services:
+  vpspanel:
+    # Build via GitHub Actions (GHCR) so your 1 vCPU VPS never has to compile locally:
+    # image: ghcr.io/YOUR_GITHUB_USER/vpspanel:latest
+    build: .
+    container_name: vpspanel
+    restart: unless-stopped
+    # Bind strictly to host loopback — expose externally ONLY through Caddy HTTPS.
+    ports:
+      - "127.0.0.1:${PANEL_PORT:-8090}:8090"
+    env_file:
+      - .env
+    environment:
+      - PANEL_BIND=0.0.0.0
+      - PANEL_PORT=8090
+      - DATA_DIR=/data
+      - PROC_ROOT=/host/proc
+      - APPS_DIR=${APPS_DIR:-/opt/apps}
+      - DOCKER_HOST=${DOCKER_HOST:-unix:///var/run/docker.sock}
+    volumes:
+      - ./data:/data
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ${APPS_DIR:-/opt/apps}:${APPS_DIR:-/opt/apps}
+      - /proc:/host/proc:ro
+      # Read-only mount so disk usage for /media is reported accurately.
+      - /media:/media:ro
+    # Keep memory usage bounded on a 1.9 GiB VPS.
+    mem_limit: 128m
+    cpus: 0.5
+    security_opt:
+      - no-new-privileges:true

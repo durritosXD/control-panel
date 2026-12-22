@@ -1,0 +1,13 @@
+{{define "content"}}
+<div class="page-header">
+  <div>
+    <h1>Containers</h1>
+    <div class="subtitle">Manage Docker containers and stream live stdout/stderr logs</div>
+  </div>
+  <button class="btn-primary" hx-get="/partials/containers" hx-target="#containers-region" hx-swap="outerHTML">Refresh</button>
+</div>
+
+<div class="card">
+  {{template "containers_table" .}}
+</div>
+{{end}}
